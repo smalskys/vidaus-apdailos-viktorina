@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="25 klausimų vidaus apdailos darbų viktorina: tinkavimas, glaistymas, gruntavimas, dažymas ir gipso kartonas.">
+<title>Vidaus apdailos viktorina – 25 klausimai</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#657381;--line:#dce3e8;--bg:#f3f6f8;--panel:#fff;--accent:#176b87;--accent2:#0d526c;--good:#147547;--bad:#b23b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#123b4d;color:#fff;padding:30px 18px 26px}header .wrap,main{max-width:850px;margin:auto}
+.kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#b9d5df;font-weight:700}
+h1{font-size:clamp(1.65rem,5vw,2.45rem);line-height:1.15;margin:8px 0}
+header p{margin:8px 0 0;color:#d7e7ec;max-width:680px}
+main{padding:24px 16px 48px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--muted);font-size:.92rem;margin-bottom:10px}
+.progress{height:8px;background:#dce5e9;border-radius:99px;overflow:hidden;margin-bottom:20px}.bar{height:100%;width:0;background:#2a91ad;transition:width .2s}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 26px #16384a0b}
+.tag{display:inline-block;border-radius:99px;background:#e8f2f5;color:#18566d;padding:4px 10px;font-size:.78rem;font-weight:700;margin-bottom:12px}
+h2{font-size:1.25rem;line-height:1.35;margin:0 0 18px}
+.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;cursor:pointer;transition:.15s;background:#fff}
+.option:hover{border-color:#78aebe;background:#f8fcfd}.option.selected{border-color:var(--accent);background:#edf7fa}
+.option input{accent-color:var(--accent);margin-top:4px;flex:0 0 auto;width:17px;height:17px}.option span{flex:1}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 19px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white}.primary:hover{background:var(--accent2)}.secondary{background:#e9eef1;color:#243744}.secondary:disabled{opacity:.45;cursor:not-allowed}
+.note{color:var(--muted);font-size:.9rem;margin:14px 0 0}.hidden{display:none!important}
+.feedback{margin-top:18px;border-radius:11px;padding:14px;background:#f1f5f7;border:1px solid var(--line)}
+.feedback.good{border-color:#b9dfca;background:#eff9f3}.feedback.bad{border-color:#edc5c2;background:#fff4f3}
+.feedback strong{display:block;margin-bottom:4px}
+.result{text-align:center}.score{font-size:3.2rem;font-weight:800;color:var(--accent);line-height:1.1;margin:10px}
+.review{margin-top:20px;text-align:left}.review details{border-top:1px solid var(--line);padding:13px 0}.review summary{cursor:pointer;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:18px}
+@media(max-width:520px){header{padding:24px 16px}.actions button{flex:1}.topline{font-size:.84rem}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="kicker">Praktinių žinių testas</div><h1>Vidaus apdailos darbų viktorina</h1><p>25 klausimai apie sienų tinkavimą, glaistymą, gruntavimą, dažymą ir gipso kartono konstrukcijas.</p></div></header>
+<main>
+<div id="quiz">
+ <div class="topline"><span id="counter">1 klausimas iš 25</span><span id="kind">Vienas atsakymas</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <section class="card">
+  <div class="tag" id="tag">KLAUSIMAS 1</div><h2 id="question"></h2>
+  <div class="options" id="options"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <div class="actions"><button class="secondary" id="prev">Atgal</button><button class="primary" id="check">Tikrinti atsakymą</button><button class="primary hidden" id="next">Kitas klausimas</button></div>
+  <p class="note" id="hintline">Pasirink atsakymą. Kai kuriuose klausimuose reikia pažymėti kelis variantus.</p>
+ </section>
+</div>
+<section class="card result hidden" id="result">
+ <div class="kicker" style="color:#527181">Viktorinos rezultatas</div><h2>Testas baigtas!</h2><div class="score" id="score"></div><p id="resultText"></p>
+ <button class="primary" id="restart">Kartoti viktoriną</button>
+ <div class="review" id="review"></div>
+</section>
+<footer>Viktorina skirta mokymuisi. Praktikoje visada vadovaukitės konkrečios medžiagos gamintojo ir pasirinktos sistemos instrukcijomis.</footer>
+</main>
+<script>
+const QUESTIONS = [{"q": "Kokia pagrindinė sienų gruntavimo paskirtis prieš glaistymą arba dažymą?", "multi": false, "opts": ["Suteikti sienai galutinę spalvą", "Suvienodinti įgeriamumą ir pagerinti sukibimą", "Pakeisti glaistymo sluoksnį", "Sustiprinti sienos konstrukciją"], "a": [1], "why": "Gruntas reguliuoja pagrindo įgeriamumą ir padeda užtikrinti gerą kitų sluoksnių sukibimą."}, {"q": "Kuo dažniausiai skiriasi gipsinis tinkas nuo cementinio-kalkinio tinko?", "multi": false, "opts": ["Gipsinis tinkas paprastai greičiau kietėja ir dažnai naudojamas vidaus patalpose", "Gipsinis tinkas visada atsparus nuolatinei drėgmei", "Cementinis tinkas naudojamas tik luboms", "Šios medžiagos skiriasi tik spalva"], "a": [0], "why": "Gipsinis tinkas paprastai greičiau kietėja ir dažnai naudojamas vidaus sienoms; cementinis tinkas tinkamesnis kai kurioms drėgnesnėms sąlygoms."}, {"q": "Prieš dažant sieną su atsilupančiais senais dažais pakanka užtepti naują gruntą ir dažyti.", "tf": true, "a": [1], "why": "Atsilupusius dažus reikia pašalinti. Gruntas nepadaro silpno, atšokusio sluoksnio patikimu pagrindu."}, {"q": "Kokiu įrankiu patogiausia tikrinti sienos plokštumą prieš glaistymą?", "multi": false, "opts": ["Dažymo voleliu", "Ilga tiesykle arba aliuminine liniuote", "100 mm glaistykle", "Dažų maišymo mentele"], "a": [1], "why": "Ilga tiesyklė leidžia nustatyti sienos įdubimus ir iškilimus per didesnį atstumą."}, {"q": "Kokie darbai paprastai reikalingi prieš dažant naują gipso kartono sieną?", "multi": true, "opts": ["Siūlių armavimas ir glaistymas", "Varžtų galvučių užglaistymas", "Paviršiaus paruošimas pagal pasirinktos dažymo sistemos reikalavimus", "Dažymas tiesiai ant neužpildytų siūlių"], "a": [0, 1, 2], "why": "Siūlės armuojamos ir glaistomos, varžtų galvutės užtaisomos, o visas paviršius paruošiamas pagal numatytą apdailos kokybę."}, {"q": "Koks pagrindinis gipso kartono siūlių armavimo juostos tikslas?", "multi": false, "opts": ["Suteikti siūlei dekoratyvinę tekstūrą", "Sumažinti siūlės įtrūkimų riziką", "Padidinti sienos garso izoliaciją", "Pakeisti plokščių tvirtinimo varžtus"], "a": [1], "why": "Armavimo juosta sustiprina siūlės zoną ir padeda paskirstyti įtempius."}, {"q": "Koks gali būti įprastas gipso kartono karkaso statramsčių žingsnis naudojant 1200 mm pločio plokštes?", "multi": false, "opts": ["200 mm", "300 mm", "400 mm arba 600 mm, pagal sistemos reikalavimus", "1000 mm"], "a": [2], "why": "400 mm ir 600 mm žingsniai naudojami skirtingose sistemose. Tikslus atstumas priklauso nuo plokščių, apkrovų ir gamintojo nurodymų."}, {"q": "Gipso kartono plokščių siūles visada galima glaistyti be armavimo juostos, jei naudojamas kokybiškas glaistas.", "tf": true, "a": [1], "why": "Dauguma standartinių sistemų reikalauja armavimo juostos arba specialiai patvirtinto alternatyvaus sprendimo."}, {"q": "Kodėl prieš dažymą svarbu nušlifuoti glaistytą sieną?", "multi": false, "opts": ["Kad pašalintume nelygumus ir glaistymo žymes", "Kad padidintume sienos storį", "Kad visiškai pašalintume gruntą", "Kad dažai greičiau išdžiūtų"], "a": [0], "why": "Šlifavimas išlygina paviršių ir pašalina glaistymo įrankių paliktus defektus."}, {"q": "Kas gali nutikti, jei glaistas tepamas ant labai stipriai įgeriančio ir negruntuoto pagrindo?", "multi": false, "opts": ["Glaistas gali per greitai netekti vandens ir prasčiau sukibti", "Glaistas taps visiškai atsparus vandeniui", "Glaistas savaime taps elastingas", "Siena taps lygesnė be šlifavimo"], "a": [0], "why": "Labai įgeriantis pagrindas gali greitai ištraukti vandenį iš glaisto ir sutrikdyti jo darbą bei sukibimą."}, {"q": "Kokie veiksniai turi įtakos vidaus dažų padengimo kokybei?", "multi": true, "opts": ["Pagrindo paruošimas ir švara", "Dažų skiedimas pagal gamintojo instrukciją", "Tinkamas darbo įrankis ir dažymo technika", "Kuo storesnis vienas dažų sluoksnis, tuo geresnis rezultatas"], "a": [0, 1, 2], "why": "Švarus pagrindas, tinkamas dažų paruošimas ir taisyklinga technika lemia dangos tolygumą. Per storas sluoksnis gali džiūti netolygiai."}, {"q": "Ką reiškia dažų dengiamumas?", "multi": false, "opts": ["Dažų gebėjimą uždengti pagrindo spalvą ir kontrastus", "Dažų atsparumą mechaniniams smūgiams", "Dažų gebėjimą apsaugoti nuo vandens pratekėjimo", "Dažų džiūvimo trukmę"], "a": [0], "why": "Dengiamumas apibūdina, kaip efektyviai dažai uždengia pagrindo spalvą ir kontrastus."}, {"q": "Koks yra pagrindinis gipsinio tinko privalumas vidaus sienoms?", "multi": false, "opts": ["Galimybė išgauti gana lygų paviršių tinkavimo metu", "Visiškas atsparumas ilgalaikiam vandens poveikiui", "Galimybė tinkuoti be jokio pagrindo paruošimo", "Nereikia laukti, kol tinkas išdžius"], "a": [0], "why": "Tinkamai naudojant gipsinį tinką galima išgauti lygų paviršių ir sumažinti papildomo glaistymo poreikį."}, {"q": "Kokie elementai gali būti reikalingi tvirtai gipso kartono pertvarai įrengti?", "multi": true, "opts": ["UW kreipiamieji profiliai", "CW statramsčių profiliai", "Tinkami gipso kartono tvirtinimo varžtai", "Tik montavimo putos vietoj metalinio karkaso"], "a": [0, 1, 2], "why": "UW ir CW profiliai sudaro karkasą, o tinkami varžtai pritvirtina plokštes prie jo."}, {"q": "Kodėl gipso kartono varžto galvutė įsukama šiek tiek žemiau plokštės paviršiaus?", "multi": false, "opts": ["Kad ją būtų galima užglaistyti nepaliekant iškilimo", "Kad varžtas prarastų mechaninį sukibimą", "Kad plokštė galėtų laisvai judėti", "Kad būtų galima panaikinti karkaso profilius"], "a": [0], "why": "Nedidelis įgilinimas leidžia užglaistyti galvutę ir išlyginti paviršių, nepažeidžiant kartono."}, {"q": "Kas gali nutikti, jei gipso kartono varžtas įsukamas per giliai ir pažeidžia kartono paviršių?", "multi": false, "opts": ["Sumažėja plokštės laikymo patikimumas", "Padidėja plokštės atsparumas lenkimui", "Pagerėja siūlių armavimo savybės", "Siena tampa visiškai atspari drėgmei"], "a": [0], "why": "Pažeidus kartono sluoksnį, varžtas gali prasčiau laikyti plokštę."}, {"q": "Dažant sieną, naują sluoksnį galima tepti vos ankstesnio sluoksnio paviršius atrodo sausas.", "tf": true, "a": [1], "why": "Paviršinis sausumas dar nereiškia, kad atėjo gamintojo nurodytas perdažymo laikas. Reikia laikytis produkto instrukcijos."}, {"q": "Ką daryti, jei po pirmojo glaistymo sluoksnio sienoje vis dar matomi įdubimai?", "multi": false, "opts": ["Užtepti papildomą glaisto sluoksnį, tinkamai paruošus paviršių", "Dažyti storesniu dažų sluoksniu", "Padengti sieną vien gruntu", "Šlifuoti visą sieną iki tinko"], "a": [0], "why": "Papildomas glaistymo sluoksnis leidžia ištaisyti likusius defektus; dažai nėra skirti didesniems nelygumams užpildyti."}, {"q": "Koks apšvietimas geriausiai padeda pastebėti glaistymo ir šlifavimo defektus?", "multi": false, "opts": ["Tiesioginė šoninė arba įstrižinė šviesa", "Tik silpna šviesa iš lubų centro", "Tik spalvota dekoratyvinė šviesa", "Visiška tamsa"], "a": [0], "why": "Šoninis apšvietimas išryškina paviršiaus iškilimus, įdubimus ir įrankių žymes."}, {"q": "Kokių klaidų reikėtų vengti įrengiant gipso kartono konstrukciją vonios kambaryje?", "multi": true, "opts": ["Naudoti netinkamą plokštę drėgnoje zonoje", "Neįrengti hidroizoliacijos ten, kur ji reikalinga", "Nenaudoti korozijai atsparių tvirtinimo elementų, kai jų reikalauja sistema", "Naudoti drėgmei atsparią plokštę ir pagal sistemą įrengti hidroizoliaciją"], "a": [0, 1, 2], "why": "Vonios kambaryje būtina tinkamai parinkti plokštę, hidroizoliaciją ir tvirtinimo elementus pagal konkrečios zonos sąlygas."}, {"q": "Kada paprastai reikia naudoti armavimo tinklelį tinkuojant skirtingų medžiagų sandūrą?", "multi": false, "opts": ["Kai yra didesnė įtrūkimų rizika dėl skirtingo pagrindų judėjimo", "Visada ant kiekvieno sienos kvadratinio metro", "Tik norint pakeisti gruntą", "Tik po galutinio dažymo"], "a": [0], "why": "Skirtingų medžiagų sandūrose gali skirtis deformacijos, todėl pagal tinkavimo sistemos reikalavimus armavimas padeda sumažinti įtrūkimų riziką."}, {"q": "Ką svarbu patikrinti prieš pradedant tinkuoti naują mūro sieną?", "multi": true, "opts": ["Pagrindo tvirtumą ir švarą", "Pagrindo įgeriamumą ir tinkamą paruošimą", "Tinkavimo mišinio suderinamumą su pagrindu", "Vien tik sienos spalvą"], "a": [0, 1, 2], "why": "Tvirtumas, švara, įgeriamumas ir medžiagų suderinamumas lemia tinko sukibimą bei ilgaamžiškumą."}, {"q": "Ką reiškia glaisto tinkamumo naudoti laikas po sumaišymo (darbo laikas)?", "multi": false, "opts": ["Laiką, per kurį paruoštą mišinį galima tinkamai naudoti", "Laiką, per kurį dažai visiškai sukietėja", "Laiką, kiek galima laikyti sausą maišą", "Laiką, per kurį siena turi būti nudažyta"], "a": [0], "why": "Darbo laikas nurodo, kiek laiko sumaišytas glaistas išlieka tinkamas darbui pagal gamintojo sąlygas."}, {"q": "Kodėl gipso kartono plokščių kraštai ties siūle turi būti tinkamai paremti karkasu, kai to reikalauja montavimo sistema?", "multi": false, "opts": ["Kad siūlė būtų stabili ir mažėtų judėjimo bei įtrūkimų rizika", "Kad sumažėtų patalpos aukštis", "Kad nereikėtų tvirtinti plokščių varžtais", "Kad būtų galima atsisakyti glaistymo"], "a": [0], "why": "Tinkama atrama padeda išlaikyti siūlės stabilumą ir užtikrina teisingą plokščių tvirtinimą."}, {"q": "Kokia dažniausia priežastis, dėl kurios po dažymo išryškėja glaistymo perėjimų ar šlifavimo žymės?", "multi": false, "opts": ["Nepakankamai paruoštas ir netolygus pagrindas", "Per daug tvarkingai uždengtos grindys", "Naudotas tinkamo pločio volelis", "Dažų kibiras buvo atidarytas prieš darbą"], "a": [0], "why": "Dažai dažnai išryškina anksčiau paliktus paviršiaus nelygumus, ypač esant šoniniam apšvietimui."}];
+let current=0, answers=Array(QUESTIONS.length).fill(null), checked=Array(QUESTIONS.length).fill(false);
+const $=id=>document.getElementById(id);
+function render(){
+ const q=QUESTIONS[current]; $('counter').textContent=`${current+1} klausimas iš ${QUESTIONS.length}`;
+ $('kind').textContent=q.tf?'Tiesa / netiesa':q.multi?'Keli atsakymai':'Vienas atsakymas';
+ $('tag').textContent=`KLAUSIMAS ${current+1}`;$('question').textContent=q.q;
+ $('bar').style.width=`${current/QUESTIONS.length*100}%`;
+ $('options').innerHTML='';
+ q.opts?.forEach((o,i)=>{
+  const label=document.createElement('label');label.className='option'+(answers[current]?.includes(i)?' selected':'');
+  const input=document.createElement('input');input.type=(q.multi?'checkbox':'radio');input.name='answer';input.value=i;
+  input.checked=!!answers[current]?.includes(i);input.disabled=checked[current];
+  input.addEventListener('change',()=>{if(q.multi){let a=answers[current]||[];answers[current]=input.checked?[...a,i]:a.filter(x=>x!==i)}else answers[current]=[i];renderOptionsOnly()});
+  const span=document.createElement('span');span.textContent=o;label.append(input,span);$('options').append(label);
+ });
+ if(q.tf){['Tiesa','Netiesa'].forEach((o,i)=>{const label=document.createElement('label');label.className='option'+(answers[current]?.includes(i)?' selected':'');const input=document.createElement('input');input.type='radio';input.name='answer';input.value=i;input.checked=!!answers[current]?.includes(i);input.disabled=checked[current];input.addEventListener('change',()=>{answers[current]=[i];renderOptionsOnly()});const span=document.createElement('span');span.textContent=o;label.append(input,span);$('options').append(label)})}
+ $('feedback').className='feedback hidden';$('feedback').textContent='';
+ if(checked[current]) showFeedback();
+ $('prev').disabled=current===0;$('check').classList.toggle('hidden',checked[current]);$('next').classList.toggle('hidden',!checked[current]);
+ $('next').textContent=current===QUESTIONS.length-1?'Peržiūrėti rezultatą':'Kitas klausimas';
+ $('hintline').textContent=q.multi?'Pažymėk visus teisingus variantus.':'Pasirink vieną atsakymą.';
+}
+function renderOptionsOnly(){const q=QUESTIONS[current];[...$('options').children].forEach((el,i)=>el.classList.toggle('selected',!!answers[current]?.includes(i)))}
+function showFeedback(){
+ const q=QUESTIONS[current],a=answers[current]||[],correct=q.a;
+ const ok=a.length===correct.length&&a.every(x=>correct.includes(x));
+ const f=$('feedback');f.className='feedback '+(ok?'good':'bad');
+ f.innerHTML=`<strong>${ok?'Teisingai!':'Atsakymas neteisingas.'}</strong>${q.why}`;
+}
+$('check').onclick=()=>{if(!answers[current]?.length){alert('Pirmiausia pasirink atsakymą.');return}checked[current]=true;render()};
+$('prev').onclick=()=>{if(current>0){current--;render()}};
+$('next').onclick=()=>{if(current<QUESTIONS.length-1){current++;render()}else finish()};
+function finish(){
+ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');
+ let points=0;QUESTIONS.forEach((q,i)=>{let a=answers[i]||[];if(a.length===q.a.length&&a.every(x=>q.a.includes(x)))points++});
+ $('score').textContent=`${points} / ${QUESTIONS.length}`;
+ $('resultText').textContent=`Teisingai atsakyta į ${Math.round(points/QUESTIONS.length*100)} % klausimų.`;
+ $('bar').style.width='100%';$('review').innerHTML='<h2>Atsakymų peržiūra</h2>'+QUESTIONS.map((q,i)=>{let a=answers[i]||[];let ok=a.length===q.a.length&&a.every(x=>q.a.includes(x));return `<details><summary>${i+1}. ${escapeHtml(q.q)} — ${ok?'Teisingai':'Neteisingai'}</summary><p><b>Teisingas atsakymas:</b> ${q.tf?q.a.map(x=>x===0?'Tiesa':'Netiesa').join(', '):q.a.map(x=>q.opts[x]).join('; ')}</p><p>${escapeHtml(q.why)}</p></details>`}).join('');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('restart').onclick=()=>{current=0;answers=Array(QUESTIONS.length).fill(null);checked=Array(QUESTIONS.length).fill(false);$('result').classList.add('hidden');$('quiz').classList.remove('hidden');render();window.scrollTo({top:0,behavior:'smooth'})};
+render();
+</script></body></html>
